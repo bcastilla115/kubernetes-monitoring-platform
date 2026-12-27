@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: inventory-config
+  namespace: inventory
+
+data:
+  POSTGRES_DB: "it_inventory"
+  POSTGRES_USER: "inventory_app"
+  DATABASE_HOST: "db"
+  DATABASE_PORT: "5432"
