@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: inventory-api
+  namespace: inventory
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: inventory-api
+
+  template:
+    metadata:
+      labels:
+        app: inventory-api
+
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/bcastilla115/docker-github-actions-cicd@sha256:79c88c8821806e834d233a3b1b4265a210785639cf9ebc1ea9b615624d9acc99
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8000
+
+          envFrom:
+            - configMapRef:
+                name: inventory-config
+            - secretRef:
+                name: inventory-db-secret
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
